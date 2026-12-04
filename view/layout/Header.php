@@ -26,6 +26,8 @@ $error = $error ?? null;
                 <?php if (isset($_SESSION['user_id'])): ?>
                     <li class="nav-item"><a class="nav-link" href="index.php?route=libros">Libros</a></li>
                     <li class="nav-item"><a class="nav-link" href="index.php?route=categorias">Categorías</a></li>
+                    <li class="nav-item"><a class="nav-link" href="index.php?route=editoriales">Editoriales</a></li>
+                    <li class="nav-item"><a class="nav-link" href="index.php?route=prestamos">Préstamos</a></li>
                     <li class="nav-item"><a class="nav-link" href="index.php?route=usuarios">Usuarios</a></li>
                 <?php endif; ?>
             </ul>

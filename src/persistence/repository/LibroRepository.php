@@ -2,10 +2,10 @@
 class LibroRepository extends Repository {
 
     public function findAll(): array {
-        $sql = "SELECT l.*, c.nombre AS categoria_nombre 
-                FROM libros l 
-                INNER JOIN categorias c ON l.categoria_id = c.id 
-                ORDER BY l.titulo ASC";
+        $sql = "SELECT libros.*, categorias.nombre AS categoria_nombre 
+                FROM libros 
+                JOIN categorias ON libros.categoria_id = categorias.id 
+                ORDER BY libros.titulo ASC";
         $stmt = $this->db->prepare($sql);
         $stmt->execute();
         $result = [];
@@ -25,14 +25,16 @@ class LibroRepository extends Repository {
     }
 
     public function findById(int $id): ?Libro {
-        $sql = "SELECT l.*, c.nombre AS categoria_nombre 
-                FROM libros l 
-                INNER JOIN categorias c ON l.categoria_id = c.id 
-                WHERE l.id = :id LIMIT 1";
+        $sql = "SELECT libros.*, categorias.nombre AS categoria_nombre 
+                FROM libros 
+                JOIN categorias ON libros.categoria_id = categorias.id 
+                WHERE libros.id = :id";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([':id' => $id]);
         $row = $stmt->fetch();
-        if (!$row) return null;
+        if (!$row) {
+            return null;
+        }
         return new Libro(
             $row['id'],
             $row['isbn'],
@@ -46,34 +48,38 @@ class LibroRepository extends Repository {
     }
 
     public function save(object $entity): bool {
-        /** @var Libro $entity */
+        if (!$entity instanceof Libro) {
+            return false;
+        }
         $sql = "INSERT INTO libros (isbn, titulo, autor, anio_publicacion, disponibles, categoria_id) 
                 VALUES (:isbn, :titulo, :autor, :anio, :disponibles, :categoria_id)";
         $stmt = $this->db->prepare($sql);
         return $stmt->execute([
-            ':isbn'         => $entity->getIsbn(),
-            ':titulo'       => $entity->getTitulo(),
-            ':autor'        => $entity->getAutor(),
-            ':anio'         => $entity->getAnioPublicacion(),
-            ':disponibles'  => $entity->getDisponibles(),
+            ':isbn' => $entity->getIsbn(),
+            ':titulo' => $entity->getTitulo(),
+            ':autor' => $entity->getAutor(),
+            ':anio' => $entity->getAnioPublicacion(),
+            ':disponibles' => $entity->getDisponibles(),
             ':categoria_id' => $entity->getCategoriaId()
         ]);
     }
 
     public function update(object $entity): bool {
-        /** @var Libro $entity */
+        if (!$entity instanceof Libro) {
+            return false;
+        }
         $sql = "UPDATE libros 
                 SET isbn = :isbn, titulo = :titulo, autor = :autor, anio_publicacion = :anio, 
                     disponibles = :disponibles, categoria_id = :categoria_id 
                 WHERE id = :id";
         $stmt = $this->db->prepare($sql);
         return $stmt->execute([
-            ':id'           => $entity->getId(),
-            ':isbn'         => $entity->getIsbn(),
-            ':titulo'       => $entity->getTitulo(),
-            ':autor'        => $entity->getAutor(),
-            ':anio'         => $entity->getAnioPublicacion(),
-            ':disponibles'  => $entity->getDisponibles(),
+            ':id' => $entity->getId(),
+            ':isbn' => $entity->getIsbn(),
+            ':titulo' => $entity->getTitulo(),
+            ':autor' => $entity->getAutor(),
+            ':anio' => $entity->getAnioPublicacion(),
+            ':disponibles' => $entity->getDisponibles(),
             ':categoria_id' => $entity->getCategoriaId()
         ]);
     }

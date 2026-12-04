@@ -12,51 +12,59 @@ class UserRepository extends Repository {
     }
 
     public function findById(int $id): ?User {
-        $stmt = $this->db->prepare("SELECT id, nombre, email, password, rol FROM usuarios WHERE id = :id LIMIT 1");
+        $stmt = $this->db->prepare("SELECT id, nombre, email, password, rol FROM usuarios WHERE id = :id");
         $stmt->execute([':id' => $id]);
         $row = $stmt->fetch();
-        if (!$row) return null;
+        if (!$row) {
+            return null;
+        }
         return new User($row['id'], $row['nombre'], $row['email'], $row['password'], $row['rol']);
     }
 
     public function findByEmail(string $email): ?User {
-        $stmt = $this->db->prepare("SELECT id, nombre, email, password, rol FROM usuarios WHERE email = :email LIMIT 1");
+        $stmt = $this->db->prepare("SELECT id, nombre, email, password, rol FROM usuarios WHERE email = :email");
         $stmt->execute([':email' => $email]);
         $row = $stmt->fetch();
-        if (!$row) return null;
+        if (!$row) {
+            return null;
+        }
         return new User($row['id'], $row['nombre'], $row['email'], $row['password'], $row['rol']);
     }
 
     public function save(object $entity): bool {
-        /** @var User $entity */
+        if (!$entity instanceof User) {
+            return false;
+        }
         $sql = "INSERT INTO usuarios (nombre, email, password, rol) VALUES (:nombre, :email, :password, :rol)";
         $stmt = $this->db->prepare($sql);
         return $stmt->execute([
-            ':nombre'   => $entity->getNombre(),
-            ':email'    => $entity->getEmail(),
+            ':nombre' => $entity->getNombre(),
+            ':email' => $entity->getEmail(),
             ':password' => password_hash($entity->getPassword(), PASSWORD_DEFAULT),
-            ':rol'      => $entity->getRol()
+            ':rol' => $entity->getRol()
         ]);
     }
 
     public function update(object $entity): bool {
-        /** @var User $entity */
+        if (!$entity instanceof User) {
+            return false;
+        }
         if (!empty($entity->getPassword())) {
             $sql = "UPDATE usuarios SET nombre = :nombre, email = :email, password = :password, rol = :rol WHERE id = :id";
             $params = [
-                ':id'       => $entity->getId(),
-                ':nombre'   => $entity->getNombre(),
-                ':email'    => $entity->getEmail(),
+                ':id' => $entity->getId(),
+                ':nombre' => $entity->getNombre(),
+                ':email' => $entity->getEmail(),
                 ':password' => password_hash($entity->getPassword(), PASSWORD_DEFAULT),
-                ':rol'      => $entity->getRol()
+                ':rol' => $entity->getRol()
             ];
         } else {
             $sql = "UPDATE usuarios SET nombre = :nombre, email = :email, rol = :rol WHERE id = :id";
             $params = [
-                ':id'     => $entity->getId(),
+                ':id' => $entity->getId(),
                 ':nombre' => $entity->getNombre(),
-                ':email'  => $entity->getEmail(),
-                ':rol'    => $entity->getRol()
+                ':email' => $entity->getEmail(),
+                ':rol' => $entity->getRol()
             ];
         }
         $stmt = $this->db->prepare($sql);

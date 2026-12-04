@@ -12,28 +12,34 @@ class CategoriaRepository extends Repository {
     }
 
     public function findById(int $id): ?Categoria {
-        $stmt = $this->db->prepare("SELECT id, nombre, descripcion FROM categorias WHERE id = :id LIMIT 1");
+        $stmt = $this->db->prepare("SELECT id, nombre, descripcion FROM categorias WHERE id = :id");
         $stmt->execute([':id' => $id]);
         $row = $stmt->fetch();
-        if (!$row) return null;
+        if (!$row) {
+            return null;
+        }
         return new Categoria($row['id'], $row['nombre'], $row['descripcion'] ?? '');
     }
 
     public function save(object $entity): bool {
-        /** @var Categoria $entity */
+        if (!$entity instanceof Categoria) {
+            return false;
+        }
         $stmt = $this->db->prepare("INSERT INTO categorias (nombre, descripcion) VALUES (:nombre, :descripcion)");
         return $stmt->execute([
-            ':nombre'      => $entity->getNombre(),
+            ':nombre' => $entity->getNombre(),
             ':descripcion' => $entity->getDescripcion()
         ]);
     }
 
     public function update(object $entity): bool {
-        /** @var Categoria $entity */
+        if (!$entity instanceof Categoria) {
+            return false;
+        }
         $stmt = $this->db->prepare("UPDATE categorias SET nombre = :nombre, descripcion = :descripcion WHERE id = :id");
         return $stmt->execute([
-            ':id'          => $entity->getId(),
-            ':nombre'      => $entity->getNombre(),
+            ':id' => $entity->getId(),
+            ':nombre' => $entity->getNombre(),
             ':descripcion' => $entity->getDescripcion()
         ]);
     }

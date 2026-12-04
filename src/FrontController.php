@@ -16,19 +16,19 @@ class FrontController {
         $rootPath = dirname(__DIR__);
 
         switch ($route) {
-            // 1. PORTADA DIGITAL (Pública)
+            
             case 'home':
                 require_once $rootPath . '/view/home/index.php';
                 break;
 
-            // 2. CATÁLOGO PÚBLICO DE LIBROS (Pública)
+            
             case 'catalogo':
                 $libroCtrl = new ControllerLibro();
                 $libros = $libroCtrl->getRepository()->findAll();
                 require_once $rootPath . '/view/libros/catalogo_publico.php';
                 break;
 
-            // 3. LOGIN (Pública)
+            
             case 'login':
                 if (isset($_SESSION['user_id'])) {
                     header('Location: index.php?route=libros');
@@ -46,7 +46,7 @@ class FrontController {
                 require_once $rootPath . '/view/auth/login.php';
                 break;
 
-            // 4. REGISTRO DE NUEVO USUARIO (Pública)
+            
             case 'registro':
                 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $userCtrl = new ControllerUser();
@@ -65,14 +65,14 @@ class FrontController {
                 require_once $rootPath . '/view/auth/registro.php';
                 break;
 
-            // 5. LOGOUT
+           
             case 'logout':
                 $userCtrl = new ControllerUser();
                 $userCtrl->logout();
                 header('Location: index.php?route=home');
                 exit;
 
-            // 6. CRUD LIBROS (Privada - Requiere Sesión)
+            
             case 'libros':
                 $this->requireAuth();
                 $libroCtrl = new ControllerLibro();
@@ -118,7 +118,7 @@ class FrontController {
                 require_once $rootPath . '/view/libros/index.php';
                 break;
 
-            // 7. CRUD CATEGORÍAS (Privada - Requiere Sesión)
+            
             case 'categorias':
                 $this->requireAuth();
                 $catCtrl = new ControllerCategoria();
@@ -146,7 +146,7 @@ class FrontController {
                 require_once $rootPath . '/view/categorias/index.php';
                 break;
 
-            // 8. CRUD USUARIOS (Privada - Requiere Sesión)
+            
             case 'usuarios':
                 $this->requireAuth();
                 $userCtrl = new ControllerUser();
@@ -176,6 +176,78 @@ class FrontController {
                     : null;
                 $usuarios = $userCtrl->getRepository()->findAll();
                 require_once $rootPath . '/view/usuarios/index.php';
+                break;
+
+            
+            case 'editoriales':
+                $this->requireAuth();
+                $edCtrl = new ControllerEditorial();
+
+                if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                    try {
+                        if ($action === 'crear') {
+                            $ed = new Editorial(null, trim($_POST['nombre']), trim($_POST['pais']), trim($_POST['sitio_web'] ?? ''));
+                            $edCtrl->save($ed) ? $mensaje = "Editorial agregada." : $error = "Nombre y país son obligatorios.";
+                        } elseif ($action === 'editar') {
+                            $ed = new Editorial((int)$_POST['id'], trim($_POST['nombre']), trim($_POST['pais']), trim($_POST['sitio_web'] ?? ''));
+                            $edCtrl->update($ed) ? $mensaje = "Editorial actualizada." : $error = "Error al actualizar.";
+                        } elseif ($action === 'eliminar') {
+                            $edCtrl->delete((int)$_POST['id']) ? $mensaje = "Editorial eliminada." : $error = "No se pudo eliminar.";
+                        }
+                    } catch (Exception $e) {
+                        $error = "Error: verifica que el nombre de la editorial no esté duplicado.";
+                    }
+                }
+
+                $editorialEditar = ($action === 'editar_form' && isset($_GET['id']))
+                    ? $edCtrl->getRepository()->findById((int)$_GET['id'])
+                    : null;
+                $editoriales = $edCtrl->getRepository()->findAll();
+                require_once $rootPath . '/view/editoriales/index.php';
+                break;
+
+            
+            case 'prestamos':
+                $this->requireAuth();
+                $presCtrl = new ControllerPrestamo();
+                $libroCtrl = new ControllerLibro();
+
+                if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                    try {
+                        if ($action === 'crear') {
+                            $pres = new Prestamo(
+                                null,
+                                (int)$_POST['libro_id'],
+                                trim($_POST['nombre_alumno']),
+                                trim($_POST['matricula']),
+                                trim($_POST['fecha_prestamo']),
+                                $_POST['estado'] ?? 'Activo'
+                            );
+                            $presCtrl->save($pres) ? $mensaje = "Préstamo registrado." : $error = "Completa todos los campos obligatorios.";
+                        } elseif ($action === 'editar') {
+                            $pres = new Prestamo(
+                                (int)$_POST['id'],
+                                (int)$_POST['libro_id'],
+                                trim($_POST['nombre_alumno']),
+                                trim($_POST['matricula']),
+                                trim($_POST['fecha_prestamo']),
+                                $_POST['estado'] ?? 'Activo'
+                            );
+                            $presCtrl->update($pres) ? $mensaje = "Préstamo actualizado." : $error = "Error al actualizar.";
+                        } elseif ($action === 'eliminar') {
+                            $presCtrl->delete((int)$_POST['id']) ? $mensaje = "Préstamo eliminado." : $error = "No se pudo eliminar.";
+                        }
+                    } catch (Exception $e) {
+                        $error = "Error al procesar el préstamo.";
+                    }
+                }
+
+                $prestamoEditar = ($action === 'editar_form' && isset($_GET['id']))
+                    ? $presCtrl->getRepository()->findById((int)$_GET['id'])
+                    : null;
+                $prestamos = $presCtrl->getRepository()->findAll();
+                $libros = $libroCtrl->getRepository()->findAll();
+                require_once $rootPath . '/view/prestamos/index.php';
                 break;
 
             default:
