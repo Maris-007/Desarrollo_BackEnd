@@ -11,7 +11,7 @@ require_once dirname(__DIR__) . '/layout/header.php';
                 <h2 class="h6 mb-0"><?= $categoriaEditar ? 'Editar Categoría' : 'Nueva Categoría' ?></h2>
             </div>
             <div class="card-body">
-                <form method="POST" action="index.php?route=categorias">
+                <form method="POST" action="index.php?route=categorias&action=<?= $categoriaEditar ? 'editar' : 'crear' ?>">
                     <?php if ($categoriaEditar): ?>
                         <input type="hidden" name="id" value="<?= $categoriaEditar->getId() ?>">
                     <?php endif; ?>
@@ -22,7 +22,7 @@ require_once dirname(__DIR__) . '/layout/header.php';
                     </div>
                     <div class="mb-3">
                         <label class="form-label small">Descripción</label>
-                        <textarea name="descripcion" class="form-control form-control-sm" rows="3"><?= htmlspecialchars($categoriaEditar ? ($categoriaEditar->getDescripcion() ?? '') : '') ?></textarea>
+                        <textarea name="descripcion" class="form-control form-control-sm" rows="3"><?= htmlspecialchars($categoriaEditar ? $categoriaEditar->getDescripcion() : '') ?></textarea>
                     </div>
 
                     <div class="d-grid gap-2">
@@ -57,10 +57,13 @@ require_once dirname(__DIR__) . '/layout/header.php';
                             <tr>
                                 <td class="text-muted"><?= $cat->getId() ?></td>
                                 <td class="fw-semibold"><?= htmlspecialchars($cat->getNombre()) ?></td>
-                                <td class="text-muted"><?= htmlspecialchars($cat->getDescripcion() ?? 'Sin descripción') ?></td>
+                                <td class="text-muted"><?= htmlspecialchars($cat->getDescripcion() ?: 'Sin descripción') ?></td>
                                 <td class="text-end">
-                                    <a href="index.php?route=categorias&edit=<?= $cat->getId() ?>" class="btn btn-outline-primary btn-sm">Editar</a>
-                                    <a href="index.php?route=categorias&delete=<?= $cat->getId() ?>" class="btn btn-outline-danger btn-sm" onclick="return confirm('¿Eliminar esta categoría?')">Eliminar</a>
+                                    <a href="index.php?route=categorias&action=editar_form&id=<?= $cat->getId() ?>" class="btn btn-outline-primary btn-sm">Editar</a>
+                                    <form method="POST" action="index.php?route=categorias&action=eliminar" class="d-inline" onsubmit="return confirm('¿Eliminar esta categoría?');">
+                                        <input type="hidden" name="id" value="<?= $cat->getId() ?>">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Eliminar</button>
+                                    </form>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

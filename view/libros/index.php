@@ -12,7 +12,7 @@ require_once dirname(__DIR__) . '/layout/header.php';
                 <h2 class="h6 mb-0"><?= $libroEditar ? 'Editar Libro' : 'Registrar Nuevo Libro' ?></h2>
             </div>
             <div class="card-body">
-                <form method="POST" action="index.php?route=libros">
+                <form method="POST" action="index.php?route=libros&action=<?= $libroEditar ? 'editar' : 'crear' ?>">
                     <?php if ($libroEditar): ?>
                         <input type="hidden" name="id" value="<?= $libroEditar->getId() ?>">
                     <?php endif; ?>
@@ -88,8 +88,11 @@ require_once dirname(__DIR__) . '/layout/header.php';
                                 <td><span class="badge bg-info text-dark"><?= htmlspecialchars($libro->getCategoriaNombre()) ?></span></td>
                                 <td><?= $libro->getDisponibles() ?></td>
                                 <td class="text-end">
-                                    <a href="index.php?route=libros&edit=<?= $libro->getId() ?>" class="btn btn-outline-primary btn-sm">Editar</a>
-                                    <a href="index.php?route=libros&delete=<?= $libro->getId() ?>" class="btn btn-outline-danger btn-sm" onclick="return confirm('¿Eliminar este libro?')">Eliminar</a>
+                                    <a href="index.php?route=libros&action=editar_form&id=<?= $libro->getId() ?>" class="btn btn-outline-primary btn-sm">Editar</a>
+                                    <form method="POST" action="index.php?route=libros&action=eliminar" class="d-inline" onsubmit="return confirm('¿Eliminar este libro?');">
+                                        <input type="hidden" name="id" value="<?= $libro->getId() ?>">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Eliminar</button>
+                                    </form>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

@@ -11,7 +11,7 @@ require_once dirname(__DIR__) . '/layout/header.php';
                 <h2 class="h6 mb-0"><?= $usuarioEditar ? 'Editar Usuario' : 'Registrar Nuevo Usuario' ?></h2>
             </div>
             <div class="card-body">
-                <form method="POST" action="index.php?route=usuarios">
+                <form method="POST" action="index.php?route=usuarios&action=<?= $usuarioEditar ? 'editar' : 'crear' ?>">
                     <?php if ($usuarioEditar): ?>
                         <input type="hidden" name="id" value="<?= $usuarioEditar->getId() ?>">
                     <?php endif; ?>
@@ -78,9 +78,12 @@ require_once dirname(__DIR__) . '/layout/header.php';
                                     </span>
                                 </td>
                                 <td class="text-end">
-                                    <a href="index.php?route=usuarios&edit=<?= $usr->getId() ?>" class="btn btn-outline-primary btn-sm">Editar</a>
+                                    <a href="index.php?route=usuarios&action=editar_form&id=<?= $usr->getId() ?>" class="btn btn-outline-primary btn-sm">Editar</a>
                                     <?php if (($usr->getId() != ($_SESSION['user_id'] ?? 0))): ?>
-                                        <a href="index.php?route=usuarios&delete=<?= $usr->getId() ?>" class="btn btn-outline-danger btn-sm" onclick="return confirm('¿Eliminar este usuario?')">Eliminar</a>
+                                        <form method="POST" action="index.php?route=usuarios&action=eliminar" class="d-inline" onsubmit="return confirm('¿Eliminar este usuario?');">
+                                            <input type="hidden" name="id" value="<?= $usr->getId() ?>">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Eliminar</button>
+                                        </form>
                                     <?php endif; ?>
                                 </td>
                             </tr>
